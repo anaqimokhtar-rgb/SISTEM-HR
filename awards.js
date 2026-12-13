@@ -1,0 +1,6 @@
+const AF=()=>[{k:'ID_KAKITANGAN',l:'ID Kakitangan',req:1},{k:'KATEGORI',l:'Kategori',req:1,o:S.d.KATEGORI_ANUGERAH.map(x=>x.NAMA)},{k:'NAMA_ANUGERAH',l:'Nama anugerah',req:1},{k:'TARIKH',l:'Tarikh',t:'date',req:1},{k:'PERINGKAT',l:'Peringkat',o:['Jabatan','Negeri','Kebangsaan','Antarabangsa']},{k:'PENGANJUR',l:'Penganjur'},{k:'NO_SIJIL',l:'No. sijil'},{k:'PAUTAN_SIJIL',l:'Pautan sijil (https)',t:'url'}];
+V.awards=el=>{el.innerHTML=(can('Editor')?'<button class="btn btn-gold mb-2" id="ad">+ Tambah anugerah</button>':'')+'<div id="g"></div>';
+if(can('Editor'))$('#ad').onclick=()=>form('Tambah anugerah',AF(),{},saveFn('ANUGERAH',true));
+const nm=id=>(S.d.KAKITANGAN.find(x=>x.ID_KAKITANGAN===id)||{}).NAMA||id;
+const acts=can('Editor')?[{l:'Kemas kini',fn:r=>form('Kemas kini anugerah',[{k:'ID_ANUGERAH',l:'ID',ro:1},...AF().map(f=>f.k==='ID_KAKITANGAN'?{...f,ro:1}:f)],r,saveFn('ANUGERAH',false))},{l:'Padam',c:'danger',fn:r=>remove('ANUGERAH',r.ID_ANUGERAH)}]:[];
+grid($('#g'),S.d.ANUGERAH.map(a=>({...a,PENERIMA:nm(a.ID_KAKITANGAN)})),[{k:'PENERIMA',l:'Penerima'},{k:'NAMA_ANUGERAH',l:'Anugerah'},{k:'KATEGORI',l:'Kategori'},{k:'TARIKH',l:'Tarikh',f:x=>fmt(x.TARIKH)},{k:'PERINGKAT',l:'Peringkat'},{k:'NO_SIJIL',l:'No. sijil'}],acts)};

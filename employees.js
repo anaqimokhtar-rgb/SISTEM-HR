@@ -1,0 +1,19 @@
+const EF=()=>[{k:'ID_KAKITANGAN',l:'ID Kakitangan',req:1,ro:1},{k:'NAMA',l:'Nama',req:1},{k:'NO_KP',l:'No. KP (tarikh lahir diambil daripada 6 digit pertama)',req:1,p:'\\d{6}-\\d{2}-\\d{4}',h:'871201-03-5289'},{k:'TARIKH_LANTIKAN',l:'Tarikh lantikan',t:'date'},{k:'BAHAGIAN',l:'Bahagian',req:1,o:S.d.BAHAGIAN.map(x=>x.NAMA)},{k:'JAWATAN',l:'Jawatan'},{k:'GRED',l:'Gred',o:S.d.JAWATAN_GRED.map(x=>x.GRED)},{k:'EMEL',l:'Emel',t:'email'},{k:'STATUS',l:'Status',req:1,o:['Aktif','Tidak Aktif','Bersara']}];
+function profile(x){const aw=S.d.ANUGERAH.filter(a=>a.ID_KAKITANGAN===x.ID_KAKITANGAN),f=(l,v)=>`<div class="col-md-6"><small class="text-muted">${l}</small><div>${esc(v)||'-'}</div></div>`;
+let svc='-';if(x.TARIKH_LANTIKAN){const d=new Date()-new Date(x.TARIKH_LANTIKAN);svc=Math.floor(d/(365.25*864e5))+' tahun perkhidmatan'}
+const r=x.TARIKH_LAHIR?retISO(x):'';
+const{m,bm}=modal(esc(x.NAMA),f('ID',x.ID_KAKITANGAN)+f('Status',x.STATUS)+f('Bahagian',x.BAHAGIAN)+f('Jawatan / Gred',`${x.JAWATAN} / ${x.GRED}`)+f('No. KP',x.NO_KP)+f('Tarikh lahir (dari No. KP)',fmt(x.TARIKH_LAHIR))+f('Lantikan',fmt(x.TARIKH_LANTIKAN)+' ('+svc+')')+f('Tarikh bersara',fmt(r))+f('Baki',r?remain(r):'')+
+`<div class="col-12"><h6>Anugerah (${aw.length})</h6>${aw.map(a=>`<div>${fmt(a.TARIKH)} &mdash; ${esc(a.NAMA_ANUGERAH)} (${esc(a.PERINGKAT)}) ${/^https:\/\//.test(a.PAUTAN_SIJIL)?`<a href="${esc(a.PAUTAN_SIJIL)}" target="_blank" rel="noopener">sijil</a>`:''}</div>`).join('')||'Tiada rekod anugerah.'}</div>`+hist(x));wireHist(m,bm,x)}
+V.staff=el=>{el.innerHTML=(can('Editor')?'<button class="btn btn-gold mb-2" id="ad">+ Tambah kakitangan</button>':'')+'<div id="g"></div>';
+if(can('Editor'))$('#ad').onclick=()=>form('Tambah kakitangan',EF(),{STATUS:'Aktif'},saveFn('KAKITANGAN',true));
+const acts=[{l:'Profil',c:'secondary',fn:profile}];
+if(can('Editor'))acts.push({l:'Kemas kini',fn:r=>form('Kemas kini kakitangan',EF(),r,saveFn('KAKITANGAN',false))},{l:'Nyahaktif',c:'danger',fn:async r=>{if(!confirm('Nyahaktifkan '+r.NAMA+'?'))return;await api('save',{sheet:'KAKITANGAN',isNew:false,rec:{ID_KAKITANGAN:r.ID_KAKITANGAN,STATUS:'Tidak Aktif'}});toast('Dinyahaktifkan');await reload();go('staff')}});
+grid($('#g'),S.d.KAKITANGAN,[{k:'ID_KAKITANGAN',l:'ID'},{k:'NAMA',l:'Nama'},{k:'NO_KP',l:'No. KP'},{k:'BAHAGIAN',l:'Bahagian'},{k:'GRED',l:'Gred'},{k:'TARIKH_LAHIR',l:'Tarikh lahir',f:x=>fmt(x.TARIKH_LAHIR)},{k:'STATUS',l:'Status'}],acts)};
+
+const HF=(h={})=>[...(h.ID_SEJARAH?[{k:'ID_SEJARAH',l:'ID',ro:1}]:[]),{k:'ID_KAKITANGAN',l:'ID Kakitangan',req:1,ro:1},{k:'TARIKH_MULA',l:'Tarikh mula',t:'date',req:1},{k:'JAWATAN',l:'Jawatan',req:1},{k:'GRED',l:'Gred',o:S.d.JAWATAN_GRED.map(x=>x.GRED)},{k:'BAHAGIAN',l:'Bahagian',o:S.d.BAHAGIAN.map(x=>x.NAMA)},{k:'CATATAN',l:'Catatan'}];
+const hl=x=>S.d.SEJARAH_PERKHIDMATAN.filter(h=>h.ID_KAKITANGAN===x.ID_KAKITANGAN).sort((a,b)=>a.TARIKH_MULA.localeCompare(b.TARIKH_MULA));
+const hist=x=>`<div class="col-12"><h6>Sejarah perkhidmatan ${can('Editor')?'<button class="btn btn-sm btn-gold ms-2" id="hs">+ Tambah</button>':''}</h6>${hl(x).map((h,i)=>`<div>${fmt(h.TARIKH_MULA)} &mdash; ${esc(h.JAWATAN)} ${esc(h.GRED)}, ${esc(h.BAHAGIAN)} ${esc(h.CATATAN)} ${can('Editor')?`<a href="#" data-e="${i}">ubah</a> <a href="#" class="text-danger" data-d="${i}">padam</a>`:''}</div>`).join('')||'Tiada rekod sejarah.'}</div>`;
+function wireHist(m,bm,x){const l=hl(x),to=f=>{bm.hide();f()},a=m.querySelector('#hs');
+if(a)a.onclick=()=>to(()=>form('Tambah sejarah perkhidmatan',HF(),{ID_KAKITANGAN:x.ID_KAKITANGAN},saveFn('SEJARAH_PERKHIDMATAN',true)));
+m.querySelectorAll('[data-e]').forEach(b=>b.onclick=e=>{e.preventDefault();const h=l[b.dataset.e];to(()=>form('Ubah sejarah perkhidmatan',HF(h),h,saveFn('SEJARAH_PERKHIDMATAN',false)))});
+m.querySelectorAll('[data-d]').forEach(b=>b.onclick=e=>{e.preventDefault();const h=l[b.dataset.d];to(()=>remove('SEJARAH_PERKHIDMATAN',h.ID_SEJARAH))})}
