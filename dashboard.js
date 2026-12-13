@@ -1,0 +1,8 @@
+const cnt=(a,f)=>a.reduce((m,x)=>{const k=f(x)||'Tiada';m[k]=(m[k]||0)+1;return m},{});
+const PAL=['#0b1f4b','#c9a227','#2f5fb3','#8a6d12','#5b7fc7','#e3c766','#1b3a7a','#a8b7d9'];
+V.dashboard=el=>{const K=S.d.KAKITANGAN,A=S.d.ANUGERAH,act=K.filter(x=>x.STATUS==='Aktif'),soon=act.filter(x=>x.TARIKH_LAHIR&&yearsLeft(x)<=5).length;
+const card=(l,v)=>`<div class="col-6 col-lg-3"><div class="stat"><div class="small text-muted">${l}</div><b>${v}</b></div></div>`;
+const C=[['Kakitangan mengikut bahagian','bar',cnt(K,x=>x.BAHAGIAN)],['Kakitangan mengikut gred','bar',cnt(K,x=>x.GRED)],['Jantina','doughnut',cnt(K,x=>x.JANTINA)],['Status','doughnut',cnt(K,x=>x.STATUS)],
+['Anugerah mengikut kategori','bar',cnt(A,x=>x.KATEGORI)],['Anugerah mengikut tahun','line',cnt(A,x=>x.TAHUN)],['Anugerah mengikut peringkat','doughnut',cnt(A,x=>x.PERINGKAT)],['Persaraan mengikut tahun','bar',cnt(act.filter(x=>x.TARIKH_LAHIR),x=>retISO(x).slice(0,4))]];
+el.innerHTML=`<div class="row g-3 mb-3">${card('Jumlah kakitangan',K.length)}${card('Kakitangan aktif',act.length)}${card('Jumlah anugerah',A.length)}${card('Bakal bersara (5 tahun)',soon)}</div><div class="row g-3">${C.map((c,i)=>`<div class="col-lg-6"><div class="box"><h6>${c[0]}</h6><canvas id="c${i}" height="140"></canvas></div></div>`).join('')}</div>`;
+C.forEach((c,i)=>{const k=Object.keys(c[2]).sort();S.ch.push(new Chart($('#c'+i),{type:c[1],data:{labels:k,datasets:[{data:k.map(x=>c[2][x]),backgroundColor:c[1]==='line'?'#c9a227':PAL,borderColor:'#c9a227',label:c[0]}]},options:{plugins:{legend:{display:c[1]==='doughnut'}},scales:c[1]==='doughnut'?{}:{y:{beginAtZero:true,ticks:{precision:0}}}}}))})};
